@@ -3,7 +3,9 @@
 use App\Support\Http\Middleware\AddServerTime;
 use App\Support\Http\Middleware\AssignRequestId;
 use App\Support\Http\Middleware\EnsureJsonBody;
+use App\Support\Http\Middleware\PreventResponseCaching;
 use App\Support\Problems\ProblemRenderer;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,7 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Global, so unmatched /api/v1 routes get a request ID too (research R-05).
         $middleware->prepend(AssignRequestId::class);
-        $middleware->appendToGroup('api', [EnsureJsonBody::class, AddServerTime::class]);
+        // Wrap JSON validation and route guards so their problem responses get the same cache policy.
+        $middleware->appendToGroup('api', [PreventResponseCaching::class, EnsureJsonBody::class, AddServerTime::class]);
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, PreventResponseCaching::class);
+        $middleware->group(PreventResponseCaching::AVAILABILITY_GROUP, []);
 
         // Route groups by auth code (api-contracts §1, research R-08). Every /api/v1 route is in exactly one.
         $middleware->group('access.session', []); // S: session required, filled by US-001/US-002

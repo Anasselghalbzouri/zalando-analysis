@@ -1,0 +1,13 @@
+services:
+  us060-static:
+    image: nginx:1.30-alpine
+    environment:
+      NGINX_SPA_MODE: static
+      NGINX_IMAGE_ORIGIN: https://images.example.test
+    volumes:
+      - ./docker/nginx/templates:/etc/nginx/templates:ro
+      - ./docker/nginx/snippets:/etc/nginx/snippets:ro
+      - ./backend/public:/var/www/html/public:ro
+      - ${US060_TEMP_DIR}/spa:/usr/share/nginx/spa:ro
+      - ${US060_TEMP_DIR:?run tools/us060/check-headers.sh}/tls:/etc/nginx/tls:ro
+    networks: [app]

@@ -31,6 +31,7 @@ services:
     restart: unless-stopped
     environment:
       NGINX_SPA_MODE: ${NGINX_SPA_MODE:-vite}
+      NGINX_IMAGE_ORIGIN: ${NGINX_IMAGE_ORIGIN:-}
     ports:
       - "127.0.0.1:${NGINX_PORT:-8080}:80"
     volumes:
